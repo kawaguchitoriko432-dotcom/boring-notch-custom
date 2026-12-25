@@ -3,7 +3,7 @@
 //  boringNotch
 //
 //  Вкладка «Кнопки»: запускает готовые приложения-кнопки Дмитрия
-//  («Stay Awake», «Заблокировать экран», «Переключить F-клавиши», «Сетевой Город»).
+//  («Не засыпать», «Экран не гаснет», «Заблокировать экран», «Переключить F-клавиши», «Сетевой Город»).
 //  Шторка ничего не меняет в системе сама: она только открывает эти приложения,
 //  поэтому их права и запрос пароля остаются как раньше.
 //
@@ -23,13 +23,13 @@ private struct ToolButton: Identifiable {
 
 private let toolButtons: [ToolButton] = [
     ToolButton(
-        id: "awake-on", title: "Не засыпать", subtitle: "Включить",
+        id: "awake", title: "Не засыпать", subtitle: "Крышка вкл/выкл",
         symbol: "cup.and.saucer.fill", tint: Color(red: 0.30, green: 0.85, blue: 0.45),
-        appName: "Stay Awake - ON"),
+        appName: "Не засыпать"),
     ToolButton(
-        id: "awake-off", title: "Можно спать", subtitle: "Выключить",
-        symbol: "moon.zzz.fill", tint: Color(red: 0.55, green: 0.60, blue: 1.00),
-        appName: "Stay Awake - OFF"),
+        id: "display-awake", title: "Экран", subtitle: "Не гасить вкл/выкл",
+        symbol: "display", tint: Color(red: 0.55, green: 0.60, blue: 1.00),
+        appName: "Экран не гаснет"),
     ToolButton(
         id: "lock", title: "Заблокировать", subtitle: "Экран",
         symbol: "lock.fill", tint: Color(red: 1.00, green: 0.80, blue: 0.20),

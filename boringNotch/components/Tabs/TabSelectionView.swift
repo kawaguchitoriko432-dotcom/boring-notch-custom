@@ -14,14 +14,11 @@ struct TabModel: Identifiable {
     let view: NotchViews
 }
 
-// Порядок: буфер обмена первым (он открывается по умолчанию), музыка (Home) последней.
-// Вкладка «Кнопки» вынесена в шапку справа, рядом с шестерёнкой (см. BoringHeader):
-// слева от выреза камеры помещаются только четыре значка.
+// Порядок: буфер обмена первым (он открывается по умолчанию), затем Shelf (файлы).
+// Вкладки «Лимиты» и «Home» (музыка) убраны; вкладка «Кнопки» в шапке справа (см. BoringHeader).
 let tabs = [
     TabModel(label: "Буфер", icon: "doc.on.clipboard", view: .clipboard),
-    TabModel(label: "Shelf", icon: "tray.fill", view: .shelf),
-    TabModel(label: "Limits", icon: "gauge.with.dots.needle.67percent", view: .limits),
-    TabModel(label: "Home", icon: "house.fill", view: .home)
+    TabModel(label: "Shelf", icon: "tray.fill", view: .shelf)
 ]
 
 struct TabSelectionView: View {

@@ -346,16 +346,12 @@ struct ContentView: View {
             if vm.notchState == .open {
                 VStack {
                     switch coordinator.currentView {
-                    case .home:
-                        NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
                     case .clipboard:
                         ClipboardView()
                     case .tools:
                         ToolsView()
-                    case .limits:
-                        LimitsView()
                     }
                 }
                 .transition(
