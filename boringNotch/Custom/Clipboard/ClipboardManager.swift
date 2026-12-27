@@ -175,6 +175,18 @@ final class ClipboardManager: ObservableObject {
         scheduleSave()
     }
 
+    /// Очистить форматирование текущего текста в системном буфере (оставить только plain text).
+    @discardableResult
+    func stripCurrentPasteboardFormatting() -> Bool {
+        guard let text = pasteboard.string(forType: .string), !text.isEmpty else {
+            return false
+        }
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        lastChangeCount = pasteboard.changeCount
+        return true
+    }
+
     /// Очистить всё, кроме закреплённого.
     func clearUnpinned() {
         items = items.filter { $0.pinned }

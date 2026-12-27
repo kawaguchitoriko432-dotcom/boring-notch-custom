@@ -2,48 +2,116 @@
 //  ClipboardView.swift
 //  boringNotch
 //
-//  Вкладка «Буфер»: карточки последних скопированных текстов, картинок и файлов.
+//  Вкладка «Буфер»: карточки последних скопированных текстов, картинок и файлов,
+//  фильтры по типу и кнопка очистки форматирования текущего текста в буфере.
 //
 
 import AppKit
 import SwiftUI
 
+private enum ClipboardFilter: String, CaseIterable, Identifiable {
+    case all = "Все"
+    case text = "Текст"
+    case image = "Фото"
+    case files = "Файлы"
+
+    var id: String { rawValue }
+
+    func matches(_ item: ClipboardItem) -> Bool {
+        switch self {
+        case .all: return true
+        case .text: return item.kind == .text
+        case .image: return item.kind == .image
+        case .files: return item.kind == .files
+        }
+    }
+}
+
 struct ClipboardView: View {
     @ObservedObject private var manager = ClipboardManager.shared
+    @State private var filter: ClipboardFilter = .all
+    @State private var cleanFeedback: String?
+
+    private var filteredItems: [ClipboardItem] {
+        manager.items.filter { filter.matches($0) }
+    }
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 10) {
-                Text("Буфер обмена")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                HStack(spacing: 3) {
+                    ForEach(ClipboardFilter.allCases) { f in
+                        let selected = filter == f
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.15)) { filter = f }
+                        } label: {
+                            Text(f.rawValue)
+                                .font(.system(size: 10, weight: selected ? .semibold : .regular))
+                                .foregroundStyle(selected ? .white : .secondary)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(
+                                    Capsule()
+                                        .fill(selected ? Color.white.opacity(0.16) : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
                 if manager.isPaused {
                     Text("на паузе")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.orange)
                 }
-                Spacer()
-                Button(manager.isPaused ? "Продолжить запись" : "Пауза") {
+                if let cleanFeedback {
+                    Text(cleanFeedback)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.green)
+                        .transition(.opacity)
+                }
+                Spacer(minLength: 4)
+                Button {
+                    let ok = manager.stripCurrentPasteboardFormatting()
+                    withAnimation(.easeOut(duration: 0.15)) {
+                        cleanFeedback = ok ? "Без стиля" : "Нет текста"
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        withAnimation(.easeIn(duration: 0.2)) { cleanFeedback = nil }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "textformat.abc")
+                        Text("Без стиля")
+                    }
+                }
+                .help("Убрать шрифт, цвет и фон у текста в текущем буфере")
+
+                Button(manager.isPaused ? "Продолжить" : "Пауза") {
                     manager.isPaused.toggle()
                 }
                 Button("Очистить") { manager.clearUnpinned() }
                     .disabled(manager.items.allSatisfy { $0.pinned })
             }
             .buttonStyle(.plain)
-            .font(.system(size: 11))
+            .font(.system(size: 10))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
 
             if manager.items.isEmpty {
-                Text("Скопируйте текст, картинку или файл, и он появится здесь. Клик по карточке возвращает её в буфер, а файлы и картинки можно перетащить наружу.")
+                Text("Скопируйте текст, картинку или файл, и он появится здесь. Клик по карточке возвращает её в буфер (текст — без форматирования), а файлы и картинки можно перетащить наружу.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if filteredItems.isEmpty {
+                Text("Нет записей в категории «\(filter.rawValue)»")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(manager.items) { item in
+                        ForEach(filteredItems) { item in
                             ClipboardCard(item: item)
                         }
                     }
@@ -93,7 +161,7 @@ private struct ClipboardCard: View {
             .font(.system(size: 10))
         }
         .padding(8)
-        .frame(width: 138, height: 116)
+        .frame(width: 138, height: 112)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color.white.opacity(hovering ? 0.12 : 0.07))
